@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <title>To-Do App</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            transition: 0.3s;
+        }
+
+        .dark {
+            background: #1f2937;
+            color: white;
+        }
+
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            width: 320px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .dark .container {
+            background: #374151;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            margin: 0;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        button {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin-top: 20px;
+        }
+
+        li {
+            background: #f9fafb;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: fadeIn 0.3s;
+        }
+
+        .dark li {
+            background: #4b5563;
+        }
+
+        li.done {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        li button {
+            background: red;
+            padding: 5px 10px;
+        }
+
+        .controls {
+            margin-top: 15px;
+            text-align: left;
+        }
+
+        #counter {
+            font-size: 14px;
+            color: gray;
+        }
+
+        .filters {
+            margin-top: 10px;
+            display: flex;
+            gap: 5px;
+        }
+
+        .filters button {
+            flex: 1;
+            padding: 5px;
+            background: #e5e7eb;
+            color: black;
+        }
+
+        .filters button:hover {
+            background: #d1d5db;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="top-bar">
+            <h1>To-Do</h1>
+            <button onclick="toggleDark()">🌙</button>
+        </div>
+
+        <div class="input-area">
+            <input id="taskInput" placeholder="Digite uma tarefa">
+            <button onclick="addTask()">+</button>
+        </div>
+
+        <!-- CONTADOR + FILTRO -->
+        <div class="controls">
+            <span id="counter">0 tarefas</span>
+
+            <div class="filters">
+                <button onclick="setFilter('all')">Todas</button>
+                <button onclick="setFilter('pending')">Pendentes</button>
+                <button onclick="setFilter('done')">Concluídas</button>
+            </div>
+        </div>
+
+        <ul id="taskList"></ul>
+
+    </div>
+
+    <script>
+        let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+        let filter = "all";
+
+        function saveTasks() {
+            localStorage.setItem("tasks", JSON.stringify(tasks));
+        }
+
+        function setFilter(type) {
+            filter = type;
+            renderTasks();
+        }
+
+        function renderTasks() {
+            const list = document.getElementById("taskList");
+            const counter = document.getElementById("counter");
+
+            list.innerHTML = "";
+
+            let filteredTasks = tasks;
+
+            if (filter === "pending") {
+                filteredTasks = tasks.filter(t => !t.done);
+            } else if (filter === "done") {
+                filteredTasks = tasks.filter(t => t.done);
+            }
+
+            filteredTasks.forEach((task) => {
+                const li = document.createElement("li");
+                li.textContent = task.text;
+
+                if (task.done) li.classList.add("done");
+
+                li.onclick = () => {
+                    task.done = !task.done;
+                    saveTasks();
+                    renderTasks();
+                };
+
+                const btn = document.createElement("button");
+                btn.textContent = "X";
+
+                btn.onclick = (e) => {
+                    e.stopPropagation();
+                    tasks = tasks.filter(t => t !== task);
+                    saveTasks();
+                    renderTasks();
+                };
+
+                li.appendChild(btn);
+                list.appendChild(li);
+            });
+
+            const pending = tasks.filter(t => !t.done).length;
+            counter.textContent = { pending } 
+            (s);
+        }
+
+        function addTask() {
+            const input = document.getElementById("taskInput");
+
+            if (input.value === "") return;
+
+            tasks.push({ text: input.value, done: false });
+            input.value = "";
+
+            saveTasks();
+            renderTasks();
+        }
+
+        function toggleDark() {
+            document.body.classList.toggle("dark");
+        }
+
+        renderTasks();
+    </script>
+
+</body>
+
+</html>
